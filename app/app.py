@@ -80,17 +80,15 @@ class RobotApp:
                 last_activity = time.time()
                 self.log.info(f"[Claude] Sende: '{spoken_text}'")
                 result = self.assistant.ask(spoken_text)
-                interrupt_text = self.speech.say_interruptible(result.get("reply", ""))
+                
+                # Wenn wir hier sind, hat der Roboter gerade aufgehört zuzuhören und fängt an zu verarbeiten/sprechen
+                self.speech.say(result.get("reply", ""))
 
                 action = result.get("action", "STOP")
                 speed = result.get("speed", 0)
                 duration = result.get("duration", 0)
 
-                if interrupt_text:
-                    self.motor.stop()
-                    pending_text = interrupt_text
-                    last_activity = time.time()
-                elif action == "SHUTDOWN":
+                if action == "SHUTDOWN":
                     self.log.info("[Shutdown] Per Sprachbefehl ausgelöst")
                     self.motor.stop()
                     self.shutdown_pi()
