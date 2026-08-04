@@ -11,8 +11,6 @@ import speech_recognition as sr
 from app.config import (
     COMMAND_VOCAB,
     ENERGY_THRESHOLD,
-    MIC_ALSA_CARD,
-    MIC_ALSA_CONTROL,
     MIC_DEVICE_INDEX,
     NON_SPEAKING_DURATION,
     PAUSE_THRESHOLD,
@@ -77,18 +75,6 @@ class SpeechIO:
         if changed:
             self.log.debug(f"[Mic] Fuzzy-Korrektur: '{text}' -> '{corrected}'")
         return corrected
-
-    def mute_mic(self, muted: bool):
-        state = "mute" if muted else "unmute"
-        try:
-            subprocess.run(
-                ["amixer", "-c", str(MIC_ALSA_CARD), "sset", MIC_ALSA_CONTROL, state],
-                check=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-        except (subprocess.CalledProcessError, FileNotFoundError) as error:
-            self.log.warning(f"Mikrofon {state} fehlgeschlagen: {error}")
 
     def say(self, text: str):
         self.log.info(f"[Claude] Antwort: {text}")
